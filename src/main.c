@@ -6,15 +6,18 @@
  * hardware FIFO into the ring buffer, then re-enables the IRQ.
  *
  * Display_Task (core 1) wakes at BOARD_DISPLAY_FPS, consumes the ring, and
- * flushes dirty glyph rows to the ST7789.
+ * flushes dirty glyph rows. When Linux asserts FB_READY, spi_handover releases
+ * the SPI bus and the task switches to blitting RK3576 framebuffers.
  *
  * All task TCBs, stacks, and buffers are statically allocated.
  */
 
 #include "board_config.h"
+#include "boot_control.h"
 #include "display.h"
 #include "hw_init.h"
 #include "log_buffer.h"
+#include "spi_handover.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -26,10 +29,13 @@
 
 #define UART_TASK_STACK_SIZE      1024u
 #define DISPLAY_TASK_STACK_SIZE   2048u
+#define BOOT_TASK_STACK_SIZE      512u
 #define UART_TASK_PRIORITY        (configMAX_PRIORITIES - 2)
 #define DISPLAY_TASK_PRIORITY     (tskIDLE_PRIORITY + 2)
+#define BOOT_TASK_PRIORITY        (tskIDLE_PRIORITY + 3)
 
 #define DISPLAY_CHUNK_BYTES       128u
+#define BOOT_POLL_MS              100u
 
 static const char s_splash[] = "RP2350 boot logger\n";
 
@@ -40,6 +46,11 @@ static TaskHandle_t s_uart_task;
 static StackType_t s_display_stack[DISPLAY_TASK_STACK_SIZE];
 static StaticTask_t s_display_tcb;
 static TaskHandle_t s_display_task;
+
+static StackType_t s_boot_stack[BOOT_TASK_STACK_SIZE];
+static StaticTask_t s_boot_tcb;
+
+static uint8_t s_fb_frame[BOARD_FB_SIZE_BYTES];
 
 /* -------------------------------------------------------------------------- */
 /* Static allocation hooks required by FreeRTOS                               */
@@ -101,9 +112,6 @@ static void uart_rx_irq_notify(void)
 /* Tasks                                                                      */
 /* -------------------------------------------------------------------------- */
 
-/**
- * @brief Drain the UART FIFO into the ring buffer whenever RX IRQs fire.
- */
 static void uart_rx_task(void *param)
 {
     (void)param;
@@ -124,9 +132,18 @@ static void uart_rx_task(void *param)
     }
 }
 
-/**
- * @brief Periodically render newly arrived log bytes onto the LCD.
- */
+static void boot_poll_task(void *param)
+{
+    (void)param;
+    const TickType_t period = pdMS_TO_TICKS(BOOT_POLL_MS);
+
+    for (;;) {
+        boot_control_poll();
+        spi_handover_poll();
+        vTaskDelay(period);
+    }
+}
+
 static void display_task(void *param)
 {
     (void)param;
@@ -138,15 +155,18 @@ static void display_task(void *param)
     for (;;) {
         vTaskDelayUntil(&last, period);
 
-        for (;;) {
-            const size_t n = log_buffer_read(chunk, sizeof chunk);
-            if (n == 0u) {
-                break;
+        if (spi_handover_logger_active()) {
+            for (;;) {
+                const size_t n = log_buffer_read(chunk, sizeof chunk);
+                if (n == 0u) {
+                    break;
+                }
+                display_write((const char *)chunk, n);
             }
-            display_write((const char *)chunk, n);
+            display_flush();
+        } else if (spi_handover_receive_frame(s_fb_frame)) {
+            display_blit_framebuffer(s_fb_frame);
         }
-
-        display_flush();
     }
 }
 
@@ -168,6 +188,14 @@ static void create_tasks(void)
                                        s_display_stack,
                                        &s_display_tcb);
 
+    (void)xTaskCreateStatic(boot_poll_task,
+                            "BootPoll",
+                            BOOT_TASK_STACK_SIZE,
+                            NULL,
+                            BOOT_TASK_PRIORITY,
+                            s_boot_stack,
+                            &s_boot_tcb);
+
 #if (defined(configUSE_CORE_AFFINITY) && (configUSE_CORE_AFFINITY == 1))
     vTaskCoreAffinitySet(s_uart_task, (UBaseType_t)(1u << 0));
     vTaskCoreAffinitySet(s_display_task, (UBaseType_t)(1u << 1));
@@ -177,6 +205,8 @@ static void create_tasks(void)
 int main(void)
 {
     hw_init();
+    boot_control_init();
+    spi_handover_init();
     log_buffer_init();
     display_init();
 
@@ -186,7 +216,6 @@ int main(void)
     create_tasks();
     vTaskStartScheduler();
 
-    /* Not reached when the scheduler is running. */
     for (;;) {
     }
 }

@@ -81,7 +81,12 @@ static void init_spi(void)
     spi_set_format(BOARD_SPI, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
     gpio_set_function(BOARD_SPI_SCK_PIN, GPIO_FUNC_SPI);
     gpio_set_function(BOARD_SPI_MOSI_PIN, GPIO_FUNC_SPI);
-    /* MISO is unused by the ST7789; leave it unclaimed. */
+}
+
+void hw_spi_reinit_master(void)
+{
+    spi_deinit(BOARD_SPI);
+    init_spi();
 }
 
 void hw_init(void)

@@ -50,6 +50,13 @@ void display_write(const char *s, size_t n);
  */
 void display_flush(void);
 
+/**
+ * @brief Blit a full RGB565 framebuffer received from the RK3576 CPU.
+ *
+ * @param rgb565 Must point to BOARD_FB_SIZE_BYTES (256x144x2 on Flipper One).
+ */
+void display_blit_framebuffer(const uint8_t *rgb565);
+
 #ifdef __cplusplus
 }
 #endif

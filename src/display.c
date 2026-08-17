@@ -292,3 +292,15 @@ void display_flush(void)
 
     s_dirty = 0u;
 }
+
+void display_blit_framebuffer(const uint8_t *rgb565)
+{
+    if (rgb565 == NULL) {
+        return;
+    }
+
+    lcd_set_window(0u, 0u, (uint16_t)(BOARD_DISPLAY_WIDTH - 1u),
+                   (uint16_t)(BOARD_DISPLAY_HEIGHT - 1u));
+    lcd_write_pixels((const uint16_t *)rgb565,
+                     (size_t)BOARD_DISPLAY_WIDTH * BOARD_DISPLAY_HEIGHT);
+}

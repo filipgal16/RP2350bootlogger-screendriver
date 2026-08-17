@@ -50,6 +50,13 @@ void hw_uart_set_rx_irq_callback(hw_uart_rx_irq_cb_t cb);
  */
 void hw_uart_rx_irq_enable(bool enable);
 
+/**
+ * @brief Re-initialise SPI as master after framebuffer handover reclaim.
+ *
+ * Used internally by spi_handover when returning to boot-logger mode.
+ */
+void hw_spi_reinit_master(void);
+
 #ifdef __cplusplus
 }
 #endif
