@@ -1,0 +1,9 @@
+build/
+.cache/
+compile_commands.json
+*.uf2
+*.elf
+*.bin
+*.hex
+*.map
+*.dis
