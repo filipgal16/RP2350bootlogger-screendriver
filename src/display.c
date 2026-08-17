@@ -202,6 +202,31 @@ void display_init(void)
     lcd_backlight(true);
 }
 
+/**
+ * @brief Store one printable glyph and advance the cursor, wrapping if needed.
+ */
+static void put_glyph(char c)
+{
+    if (s_cx >= BOARD_TERM_COLS) {
+        terminal_newline();
+    }
+    if (s_cy >= BOARD_TERM_ROWS) {
+        s_cy = (uint8_t)(BOARD_TERM_ROWS - 1u);
+    }
+
+    const uint8_t row = (s_cy < BOARD_TERM_ROWS) ? s_cy : (uint8_t)(BOARD_TERM_ROWS - 1u);
+    const uint8_t col = (s_cx < BOARD_TERM_COLS) ? s_cx : (uint8_t)(BOARD_TERM_COLS - 1u);
+    s_cells[row][col] = c;
+    mark_dirty(row);
+
+    if (s_cx < BOARD_TERM_COLS) {
+        s_cx++;
+    }
+    if (s_cx >= BOARD_TERM_COLS) {
+        terminal_newline();
+    }
+}
+
 void display_putc(char c)
 {
     if (c == '\r') {
@@ -219,13 +244,13 @@ void display_putc(char c)
         return;
     }
     if (c == '\t') {
-        const uint8_t next = (uint8_t)((s_cx + 4u) & ~3u);
-        if (next >= BOARD_TERM_COLS) {
+        uint8_t stop = (uint8_t)((s_cx + 4u) & ~3u);
+        if (stop >= BOARD_TERM_COLS) {
             terminal_newline();
             return;
         }
-        while (s_cx < next) {
-            display_putc(' ');
+        while (s_cx < stop) {
+            put_glyph(' ');
         }
         return;
     }
@@ -234,12 +259,7 @@ void display_putc(char c)
         c = '?';
     }
 
-    s_cells[s_cy][s_cx] = c;
-    mark_dirty(s_cy);
-    s_cx++;
-    if (s_cx >= BOARD_TERM_COLS) {
-        terminal_newline();
-    }
+    put_glyph(c);
 }
 
 void display_write(const char *s, size_t n)
