@@ -89,7 +89,8 @@ bool spi_handover_receive_frame(uint8_t *out)
 
     spi_inst_t *const spi = hw_spi();
     while (s_fb_received < BOARD_FB_SIZE_BYTES && spi_is_readable(spi)) {
-        s_fb_storage[s_fb_received++] = (uint8_t)spi_read_blocking(spi, 0, 1);
+        spi_read_blocking(spi, 0, &s_fb_storage[s_fb_received], 1u);
+        s_fb_received++;
     }
 
     if (s_fb_received >= BOARD_FB_SIZE_BYTES) {
