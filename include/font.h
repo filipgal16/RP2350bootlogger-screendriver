@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file font.h
  * @brief 8x16 monospaced glyph lookup for the boot-log terminal.
  */

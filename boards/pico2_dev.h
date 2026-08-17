@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file pico2_dev.h
  * @brief Raspberry Pi Pico 2 + ST7789 breadboard defaults for local development.
  *

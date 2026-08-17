@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file boot_control.h
  * @brief RK3576 boot and power-sequencing GPIO for the RP2350 MCU.
  *

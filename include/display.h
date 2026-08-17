@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file display.h
  * @brief ST7789 SPI driver and monospaced terminal emulator.
  *

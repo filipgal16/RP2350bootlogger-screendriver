@@ -1,3 +1,7 @@
+pico-sdk/
+FreeRTOS-Kernel/
+build-flipper/
+build-pico2/
 build/
 .cache/
 compile_commands.json

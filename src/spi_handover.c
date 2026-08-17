@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file spi_handover.c
  * @brief SPI master (boot logger) to slave (framebuffer receiver) transition.
  */

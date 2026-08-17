@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file spi_handover.h
  * @brief SPI bus ownership transition: boot logger -> RK3576 framebuffer slave.
  *

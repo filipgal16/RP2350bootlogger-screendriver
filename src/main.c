@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file main.c
  * @brief FreeRTOS SMP application: UART boot-log capture and LCD terminal.
  *

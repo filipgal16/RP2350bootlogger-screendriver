@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file log_buffer.h
  * @brief Thread-safe UART character ring buffer.
  *

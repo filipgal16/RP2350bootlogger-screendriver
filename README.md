@@ -114,3 +114,12 @@ A splash line (`RP2350 boot logger`) is drawn at boot so a silent UART still pro
 - I²C command/event bus (buttons, touch, haptics, LEDs)
 - FlipCTL menu applications (pre-Linux firmware only)
 - USB stdio as a log source
+
+## License
+
+Project source is licensed under the **0BSD** license — the most permissive
+[OSI-approved](https://opensource.org/licenses) license (no attribution
+required for this project's original code). See [LICENSE](LICENSE).
+
+Third-party components (Pico SDK, FreeRTOS, import scripts) remain under their
+own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file log_buffer.c
  * @brief Static spinlock-protected ring buffer for UART boot logs.
  */

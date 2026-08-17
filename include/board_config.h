@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file board_config.h
  * @brief Common clocks, terminal geometry, and board pin selection.
  *

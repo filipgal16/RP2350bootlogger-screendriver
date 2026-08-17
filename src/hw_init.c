@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file hw_init.c
  * @brief Clock, UART, SPI, and LCD GPIO initialisation for the RP2350.
  */

@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file flipper_one.h
  * @brief Flipper One RP2350 pinmux and panel geometry (2026 prototype).
  *

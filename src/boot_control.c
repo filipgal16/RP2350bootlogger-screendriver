@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file boot_control.c
  * @brief GPIO-driven RK3576 boot and power sequencing.
  */

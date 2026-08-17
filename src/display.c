@@ -1,4 +1,5 @@
 /**
+ * SPDX-License-Identifier: 0BSD
  * @file display.c
  * @brief Lightweight ST7789 SPI driver with a wrapping, scrolling terminal.
  */

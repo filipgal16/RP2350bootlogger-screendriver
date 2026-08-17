@@ -2,8 +2,11 @@
  * @file FreeRTOSConfig.h
  * @brief FreeRTOS SMP configuration for the RP2350 boot logger.
  *
- * Static allocation only. Dual-core SMP with core affinity. Derived from
- * the Raspberry Pi pico-examples FreeRTOS common config.
+ * Derived from the Raspberry Pi pico-examples FreeRTOS common config.
+ * SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) Raspberry Pi (Trading) Ltd.
+ *
+ * Static allocation only. Dual-core SMP with core affinity.
  */
 
 #ifndef FREERTOS_CONFIG_H
